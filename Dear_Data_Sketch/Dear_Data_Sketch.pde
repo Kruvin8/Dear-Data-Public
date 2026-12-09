@@ -1,125 +1,113 @@
-// --- MY DEAR DATA SOLAR SYSTEM ---
-// Reads 100 days of phone usage from "Dear data.csv" and draws each day as a planet
+// Dear Data Solar System
 
-Table table;         // Holds the spreadsheet data
-DayPlanet[] planets; // List of our 100 DayPlanet objects
+Table table;        // table means reference from the csv file
+DayPlanet[] planets; // array that will hold data of each day
 
 void setup() {
-  size(1400, 800); // Widescreen canvas so all 100 planets fit cleanly on screen
+  size(1400, 800); 
   
-  // Load the CSV file from the sketch's "data" folder
-  table = loadTable("Dear data.csv", "header");
+
+  table = loadTable("Dear data.csv", "header");  // the CSV file 
   
-  // Make space for 100 planets (10x10 grid)
-  planets = new DayPlanet[100];
+
+  planets = new DayPlanet[100]; // 100 planets to show 100 pieces of data and it is assigned to planets 
   
-  for (int i = 0; i < 100; i++) {
-    // Get row 'i + 1' (skips row 0 which is the "DEAR DATA PROJECT" title row)
-    TableRow row = table.getRow(i + 1);
+  for (int i = 0; i < 100; i++) { // remember we always start from 0
+    TableRow row = table.getRow(i);
     
-    // Read each column from the spreadsheet (A=0, B=1, C=2, D=3, F=5, G=6)
-    String date = row.getString(0);
+
+    String date = row.getString(0); 
     int secTime = toMinutes(row.getString(1));
     int secNotif = row.getInt(2);
     int unlocks = row.getInt(3);
     int genTime = toMinutes(row.getString(5));
     int genNotif = row.getInt(6);
     
-    // Calculate X and Y position in a 10x10 grid across 1400x800
-    float x = (i % 10) * 140 + 70;
-    float y = (i / 10) * 80 + 40;
+   
+    float x = (i % 10) * 140 +70; // sub in values
+    float y = (i / 10) * 80 +40; // division of decimal always choses the first value.
     
-    // Create the DayPlanet object for this day
-    planets[i] = new DayPlanet(x, y, date, genTime, secTime, secNotif, unlocks, genNotif);
+
+    planets[i] = new DayPlanet(x, y, date, genTime, secTime, secNotif, unlocks, genNotif); // array to store the values for each specific date
   }
 }
 
 void draw() {
-  background(15, 18, 35); // Dark space background
-  randomSeed(1);          // Keeps the background stars still instead of flickering
+  println(mouseX,mouseY);
+  background(15, 18, 35); 
+  frameRate(10); // frame rate of the stars to make sure they dont flicker too fast
   
-  // First loop: draw all 100 planets
-  for (int i = 0; i < planets.length; i++) {
+
+  for (int i = 0; i < planets.length; i++) { // draw each planet on the canvas
     planets[i].display();
   }
   
-  // Second loop: check for mouse hover (done second so the popup box always sits on top)
-  for (int i = 0; i < planets.length; i++) {
+  for (int i = 0; i < planets.length; i++) { // check whenever the mouse hovers a planet
     planets[i].checkHover();
   }
 }
 
-// Helper function to turn text like "2h05m" or "45m" into total minutes
 int toMinutes(String text) {
   text = text.replace("m", "").trim(); // Remove "m" and any extra spaces
-  
-  if (text.contains("h")) {
-    String[] parts = split(text, "h"); // Split into hours and minutes
-    int hours = int(parts[0].trim());
-    int mins = 0;
-    if (parts.length > 1 && parts[1].trim().length() > 0) {
-      mins = int(parts[1].trim());
-    }
-    return hours * 60 + mins;
-  } else {
     return int(text); // Just minutes (like "45")
   }
-}
 
-// --- DAYPLANET CLASS ---
-// Blueprint for a single day's planet
-class DayPlanet {
-  float x, y;
-  String date;
-  int genTime, secTime, secNotif, phoneUnlocks, genNotif;
-  float blueSize, pinkSize, biggestSize;
+
   
-  // Constructor: saves all the stats for one day
-  DayPlanet(float tempX, float tempY, String tempDate, int tempGen, int tempSec, int tempSecN, int tempUnlocks, int tempGenN) {
-    x = tempX;
-    y = tempY;
-    date = tempDate;
-    genTime = tempGen;
-    secTime = tempSec;
-    secNotif = tempSecN;
-    phoneUnlocks = tempUnlocks;
-    genNotif = tempGenN;
+  class DayPlanet {
+    float x, y;
+    String date;
+    int genTime, secTime, secNotif, phoneUnlocks, genNotif;
+    float blueSize, pinkSize, biggestSize;
     
-    // Divide minutes by 7 to get pixel size, and cap it at 56px so it fits inside the 80px row height
-    blueSize = min(genTime / 7.0, 56);
-    pinkSize = min(secTime / 7.0, 56);
-    
-    // Find which circle is bigger (or use 8 if both are 0)
-    biggestSize = max(blueSize, pinkSize);
-    if (biggestSize == 0) biggestSize = 8;
+    // Constructor: saves all the stats for one day
+    DayPlanet(float tempX, float tempY, String tempDate, int tempGen, int tempSec, int tempSecN, int tempUnlocks, int tempGenN) {
+      x = tempX;
+      y = tempY;
+      date = tempDate;
+      genTime = tempGen;
+      secTime = tempSec;
+      secNotif = tempSecN;
+      phoneUnlocks = tempUnlocks;
+      genNotif = tempGenN;
+      
+
+      blueSize = min(genTime / 7.0, 60); // 60 means the size of the planet will be capped there
+      pinkSize = min(secTime / 7.0, 60);
+      
+
+      biggestSize = max(blueSize, pinkSize);
+      if (biggestSize == 0){
+        biggestSize = 8; // since our grey circle is 8
+  }
   }
   
-  // Draws the planet and all its features
+// function for how to display the planets
   void display() {
-    // 1. Background stars (1 star for every 10 general notifications)
+
     fill(255, 120);
     noStroke();
-    for (int s = 0; s < genNotif / 10; s++) {
+    for (int s = 0; s < genNotif / 10; s++) { // assign random position to each notif star
       ellipse(x + random(-62, 62), y + random(-34, 34), 2, 2);
     }
     
-    // 2. Main circles (draw whichever circle is bigger FIRST so the smaller one sits on top)
+    // deciding what colour planets are
     if (blueSize == 0 && pinkSize == 0) {
-      fill(80, 90, 110); // Tiny grey dot if 0 screen time all day
+      fill(80, 90, 110); 
       ellipse(x, y, 7, 7);
     } else if (blueSize >= pinkSize) {
-      fill(70, 170, 230); // Blue on bottom (General screen time)
+      fill(70, 170, 230); 
       ellipse(x, y, blueSize, blueSize);
-      fill(255, 70, 110); // Pink on top (Secure screen time)
+      fill(255, 70, 110); 
       ellipse(x, y, pinkSize, pinkSize);
     } else {
-      fill(255, 70, 110); // Pink on bottom (Secure screen time)
+      fill(255, 70, 110); 
       ellipse(x, y, pinkSize, pinkSize);
-      fill(70, 170, 230); // Blue on top (General screen time)
+      fill(70, 170, 230); 
       ellipse(x, y, blueSize, blueSize);
     }
     
-    // 3. Gold ring if I unlocked my phone over 50 times
+    // apply a golden ring if I unlocked my phone over 50 times
     if (phoneUnlocks > 50) {
       noFill();
       stroke(255, 215, 0);
@@ -127,33 +115,31 @@ class DayPlanet {
       ellipse(x, y, biggestSize + 11, biggestSize + 5);
     }
     
-    // 4. Yellow moons in a neat row below the planet (1 moon per secure notification)
+    // show yellow moons in a neat row below the planet (1 moon per secure notification)
     fill(255, 255, 100);
     noStroke();
-    for (int m = 0; m < secNotif; m++) {
-      ellipse(x - 14 + (m * 5.5), y + 33, 3.5, 3.5);
+    for (int m = 0; m < secNotif; m++) {  // similar to what we done in the notif stars same concept.
+      ellipse(x - 14 + (m * 7.5), y + 33, 4.5, 4.5);
     }
   }
   
-  // Shows a popup card with that day's exact numbers when you hover over a planet
+
   void checkHover() {
     if (dist(mouseX, mouseY, x, y) < 32) {
-      // White selection ring around the planet
       noFill();
-      stroke(255);
+      stroke(255); // white ring 
       strokeWeight(2);
       ellipse(x, y, biggestSize + 15, biggestSize + 15);
       
-      // Keep the popup box inside the window edges
-      float boxX = min(mouseX + 15, width - 205);
+      float boxX = min(mouseX + 15, width - 205); // starting co ordinates
       float boxY = min(mouseY + 15, height - 120);
       
-      // Popup card background
+
       fill(25, 30, 55, 240);
       stroke(100, 200, 255);
-      rect(boxX, boxY, 195, 110, 8);
+      rect(boxX, boxY, 195, 110, 15); // last number means how round our box is 
       
-      // Stats text inside the popup card
+
       textSize(13);
       textAlign(LEFT, TOP);
       
@@ -167,7 +153,7 @@ class DayPlanet {
       text("Secure: " + secTime + "m (" + secNotif + " notifs)", boxX + 10, boxY + 54);
       
       fill(255, 220, 100);
-      text("Unlocks: " + phoneUnlocks, boxX + 10, boxY + 76);
+      text("Unlocks: " + phoneUnlocks, boxX  + 10, boxY + 76);
     }
   }
 }
